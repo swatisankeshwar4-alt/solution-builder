@@ -1,0 +1,55 @@
+# Validate-only CI for a Databricks Asset Bundle.
+# This workflow NEVER deploys and NEVER runs the bundle. It only checks the bundle.
+# Copy to <project>/.github/workflows/validate-bundle.yml and replace <TARGET> with a target name from databricks.yml.
+name: validate-bundle
+
+on:
+  pull_request:
+    paths:
+      - "databricks.yml"
+      - "resources/**"
+      - "src/**"
+      - "pipeline/**"
+      - "tests/**"
+      - ".github/workflows/validate-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Before using this on a real repo, pin this action to a release tag or a full commit SHA.
+      - uses: databricks/setup-cli@main
+
+      - name: Validate the bundle
+        run: databricks bundle validate -t <TARGET>
+
+      - name: Check that the mock-data tests exist
+        run: |
+          test -f tests/mock_rules_test.sql || (echo "tests/mock_rules_test.sql is missing" && exit 1)
+
+  # OPTIONAL, off by default. Runs the mock-data test on a SQL warehouse.
+  # To use it: add the secret DATABRICKS_WAREHOUSE_ID, set the repository variable RUN_SQL_TESTS to "true",
+  # and check the exact CLI flags with `databricks experimental aitools tools query --help`.
+  # mock-tests:
+  #   if: ${{ vars.RUN_SQL_TESTS == 'true' }}
+  #   runs-on: ubuntu-latest
+  #   env:
+  #     DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  #     DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: databricks/setup-cli@main
+  #     - name: Run mock-data rule test (must return zero rows)
+  #       run: |
+  #         OUT=$(databricks experimental aitools tools query --warehouse "${{ secrets.DATABRICKS_WAREHOUSE_ID }}" --output json "$(cat tests/mock_rules_test.sql)")
+  #         echo "$OUT"
+  #         echo "$OUT" | python3 -c "import sys,json; d=json.load(sys.stdin); rows=d if isinstance(d,list) else d.get('rows',d.get('data',[])); sys.exit(1 if rows else 0)"

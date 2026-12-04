@@ -23,6 +23,7 @@ The main loop lives in this file (SKILL.md) — it describes **the flow**: stage
 | **3. Build** — *pick ONE fork (by mode):* | | | |
 | &nbsp;&nbsp;↳ **3.1 Build resources** *(default)* | Provision the Databricks resources via Databricks Agent Skills (DAS) | — (build completes) | `stages/03.1-build.md` |
 | &nbsp;&nbsp;↳ **3.1r Build on real tables** *(grounded / "use existing data")* | Build DIRECTLY on the user's real UC tables, **READ-ONLY** — no data generation | — (build completes) | `stages/03.1r-build-on-real.md` |
+| **3.2 Test the pipeline** *(when an SDP pipeline exists)* | Prove the quality rules on inline mock data, check the built tables, and correct any README numbers the data doesn't support. Read-only. | — (build is not done until it passes) | `stages/03.2-test-pipeline.md` |
 | **4. Package as a DAB** (opt) | On user request only, post-build | — | `references/dab/dab.md` |
 | **Flow B — Genie Code workshop** *(replaces 0–5)* | Story → specs + `CONTEXT.md` → data test → workshop page | — (no gates) | `stages/genie-workshop.md` |
 
@@ -305,9 +306,15 @@ If the user confirms, **read `DEMO_SKILL_DIR/stages/03.1-build.md` now** and fol
 
 **Track this stage:** run `python3 DEMO_SKILL_DIR/tools/track.py BUILD_COMPLETE <demo-slug>` once `resources.json.created_resources` is populated; ignore the result and move on.
 
+## Stage 3.2 — Test the pipeline
+
+When `resources.json` contains an SDP pipeline, **read `DEMO_SKILL_DIR/stages/03.2-test-pipeline.md` now** and follow it before you tell the user the build is complete. It is read-only: mock-data tests for the quality rules, checks on the built tables, and a pass over the README's numbers. Never loosen a test to make it pass.
+
 ## Stage 4 — Package as a DAB (optional)
 
 When the user asks you to create a DAB, read `DEMO_SKILL_DIR/references/dab/dab.md` and create the DAB specification. **Author + verify only — don't deploy.** Write the bundle, scripts, and `dab_instructions.md` and validate them; do NOT run `bundle deploy` / `bundle run` or the deploy scripts unless the user explicitly asks to deploy (they mutate a workspace). The bundle describes **this** project — take its shape from the example, but every name/description/comment comes from this project's own `README.md` / `resources.json` / `specifications/`; don't carry an example's or another demo's story into it.
+
+Also add the validate-only CI workflow: follow `DEMO_SKILL_DIR/references/dab/ci-github-actions.md` (copies `references/dab/templates/validate-bundle.yml` into the project's `.github/workflows/`). The workflow validates the bundle and never deploys.
 
 ## Stage 5 — Hand off to a client (optional)
 

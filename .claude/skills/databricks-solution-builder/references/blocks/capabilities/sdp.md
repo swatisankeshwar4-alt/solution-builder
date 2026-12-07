@@ -24,7 +24,8 @@ SDP (formerly DLT) defines medallion-architecture pipelines using streaming tabl
 3. **Gold:** Aggregations and business metrics. Design backward from dashboard and Genie needs.
 4. **Data quality:** Add expectations on Silver for NULL checks on join keys and ID columns. Low effort, demos well.
 5. **Pipeline mode:** Triggered with a single refresh for demos.
-6. **Aggregation strategy:** Gold MVs work for a few focused aggregations. For cube-style analytics with many dimension combinations, prefer Metric Views over creating many Gold MVs.
+6. **Quarantine rejected rows (when the story mentions bad, dirty or untrustworthy data, or whenever Silver drops rows).** Rows that fail an expectation must never silently disappear. Build a companion `<silver>_quarantine` table that holds exactly the rows failing any rule, with the original columns plus a `quarantine_reason` assigned in a stated priority order. The invariant is exact: `bronze rows = clean rows + quarantined rows`. Optionally add a small Gold table with rejected counts by reason.
+7. **Aggregation strategy:** Gold MVs work for a few focused aggregations. For cube-style analytics with many dimension combinations, prefer Metric Views over creating many Gold MVs.
 
 The `databricks-pipelines` Databricks Agent Skill (DAS) handles SQL/Python implementation, Auto Loader config, and pipeline deployment.
 
@@ -45,6 +46,9 @@ The `databricks-pipelines` Databricks Agent Skill (DAS) handles SQL/Python imple
 - Not running the pipeline before building the dashboard — tables must be materialized with data.
 - Overcomplicated Silver with too many intermediates — 2-4 Silver tables is usually enough.
 - Forgetting data quality constraints — low effort, demonstrates platform capability.
+- **Rejected rows that are dropped and recorded nowhere.** `ON VIOLATION DROP ROW` alone leaves no trace of which rows were rejected or why. Pair it with a quarantine table (Key Decision 6).
+- **NULL-unsafe rules.** `quantity > 0` is not true when `quantity` is NULL, so write the NULL case explicitly (`quantity IS NOT NULL AND quantity > 0`) and keep the quarantine filter as the exact complement, so no row falls in neither table.
+- **Timestamps without a time zone.** Parquet timestamps written without a time zone are read as `TIMESTAMP_NTZ`, and a streaming table then fails with `DELTA_FEATURES_REQUIRE_MANUAL_ENABLEMENT ... timestampNtz`. Write timestamps with a time zone, or use `CAST(col AS TIMESTAMP)` in the Bronze SELECT.
 - **AI functions called from multiple MVs.** `ai_classify` / `ai_query` / `ai_extract` are slow per call. Run them once at the bronze→silver step and read the result from silver downstream — re-calling on bronze from a second MV silently doubles the pipeline time. Also scope the input to the rows the story needs; classifying everything when only a subset matters slows the demo for no benefit.
 
 ## Connections

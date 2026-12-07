@@ -1,5 +1,7 @@
 # Stage 02 — Generate Detailed Specs + Coherence Review
 
+> **Quarantine rule for pipeline specs.** If the story mentions bad, dirty or untrustworthy data, or Silver drops rows, `01-lakeflow.md` must define a `<silver>_quarantine` table. It holds the original columns of every rejected row plus a `quarantine_reason`, and the validation section must state `bronze rows = clean rows + quarantined rows`. Write quality rules NULL-safe (for example `quantity IS NOT NULL AND quantity > 0`). Never let `ON VIOLATION DROP ROW` alone discard rows. See `references/blocks/capabilities/sdp.md`, Key Decision 6.
+
 Runs after stage 1 (`README.md` + `resources.json` approved by user). Produces functional specs that the stage-3 build agent can execute without ambiguity to create the Databricks resources.
 
 ## What you're producing

@@ -11,6 +11,11 @@ A skill for creating and building compelling Databricks demos that Technical Sol
 
 Generate a **coherent demo package** — a business story that showcases Databricks capabilities. The story must be compelling (a clear protagonist, challenge, and resolution in $), and the technical components must connect end-to-end (data → pipeline → dashboard → agent all align). One key value of this skill: everything generated is fully coherent — the synthetic data serves the story and works as input for every downstream consumer (dashboards, apps, Genie spaces, agents).
 
+## Hard rules (always apply)
+
+1. **Never say a build is complete while Stage 3.2 is pending.** If the project has an SDP pipeline, a pipeline run that reports COMPLETED, or a row-count query that looks fine, is NOT the end of the build. Before you write any final summary, or say "build complete", read `DEMO_SKILL_DIR/stages/03.2-test-pipeline.md` and finish it. Include its results in your summary.
+2. **Rejected rows must never silently disappear.** If the story mentions bad, dirty or untrustworthy data, or Silver drops any rows, the specs must include a quarantine table holding the rejected rows with a reason, and the build must check `bronze rows = clean rows + quarantined rows`. Details: `DEMO_SKILL_DIR/references/blocks/capabilities/sdp.md`, Key Decision 6.
+
 ## How this skill is organized
 
 The main loop lives in this file (SKILL.md) — it describes **the flow**: stages, gates, what each stage produces, when to stop for user input. For **how to execute** a given stage, read the matching `DEMO_SKILL_DIR/stages/NN-*.md` at the moment you enter it. Keep SKILL.md in your context at all times — pull in a stage file **only** when you're actively executing that stage.

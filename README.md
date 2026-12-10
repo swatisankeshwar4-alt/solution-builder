@@ -32,6 +32,21 @@
 
 ---
 
+## What this fork adds
+
+> A fork of Databricks Solution Builder (a Databricks Field Engineering project). The additions below are mine, are not endorsed by Databricks, and leave the original flow unchanged.
+
+- **Quarantine table**: rows that fail a quality rule are kept with a `quarantine_reason`, and the build checks `bronze rows = clean rows + quarantined rows`.
+- **NULL-safe rules**: every rule starts with `IS NOT NULL`, so a NULL cannot slip into the clean table.
+- **Test stage (3.2)**: the agent writes and runs a mock-data test, a mutation test that must fail on purpose, and checks on the built tables. See `stages/03.2-test-pipeline.md`.
+- **Hooks**: `SKILL.md` and the build stages say a build is not done until Stage 3.2 passes.
+- **Validate-only CI template** for the bundle. It never deploys, and has not been run on GitHub yet.
+- **Example app**: a small read-only Databricks App in [`examples/sunnybrook-app/`](examples/sunnybrook-app/).
+
+Result of one fresh run on synthetic toy-shop data: 240 rows in = 210 clean + 30 quarantined, and Gold revenue matched Silver ($9,351.43).
+
+---
+
 ## Why you'll love it
 
 ### `01` &nbsp; Start with our data, or bring your own
